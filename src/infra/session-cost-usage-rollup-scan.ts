@@ -90,12 +90,16 @@ export function createUsageRollupScan(params: UsageCostRollupScanInput & { appen
               usageTotals.outputCost += cost.output ?? 0;
               usageTotals.cacheReadCost += cost.cacheRead ?? 0;
               usageTotals.cacheWriteCost += cost.cacheWrite ?? 0;
-            } else if (entry.costTotal === undefined) {
+            } else if (entry.costTotal !== undefined) {
+              usageTotals.totalCost += entry.costTotal;
+            }
+            if (
+              cost?.totalOrigin === "unpriced" ||
+              (cost?.total === undefined && entry.costTotal === undefined)
+            ) {
               usageTotals.missingCostEntries = 1;
               const modelKey = `${normalizeOptionalString(entry.provider) ?? "unknown"}/${normalizeOptionalString(entry.model) ?? "unknown"}`;
               usageTotals.missingCostByModel = { [modelKey]: 1 };
-            } else {
-              usageTotals.totalCost += entry.costTotal;
             }
           }
           const timestamp = entry.timestamp?.getTime();
